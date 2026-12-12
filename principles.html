@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10 принципов игры Го — Школа Го</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .principlesContent { min-width: 0; width: min(100%, 900px); margin: 0 auto; padding: clamp(16px, 3vw, 40px); }
+    .principlesContent h1 { margin: 0 0 24px; font-size: clamp(24px, 3vw, 36px); }
+    .principlesList { margin: 0; padding: 0; list-style: none; }
+    .principlesList li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 20px; align-items: center; padding: 15px 0; border-bottom: 1px solid #34383d; }
+    .principlesChinese { font-family: "Noto Serif CJK SC", "Songti SC", SimSun, serif; font-size: clamp(22px, 3vw, 30px); color: #e6c28e; line-height: 1.5; white-space: nowrap; }
+    .principlesRussian { font-size: clamp(16px, 1.7vw, 21px); line-height: 1.5; }
+    @media (max-width: 600px) {
+      .principlesList li { grid-template-columns: 1fr; gap: 4px; padding: 12px 0; }
+      .principlesContent { padding: 16px 8px; }
+    }
+  </style>
+</head>
+<body class="principlesPage">
+  <div class="shell">
+    <main>
+      <aside class="leftPanel">
+        <button class="secondary sidebarPageButton" type="button" onclick="location.href='index.html'">Вернуться</button>
+      </aside>
+      <section class="principlesContent" aria-labelledby="principlesTitle">
+        <h1 id="principlesTitle">10 принципов игры Го</h1>
+        <ol class="principlesList">
+          <li><span class="principlesChinese" lang="zh">不得貪勝</span><span class="principlesRussian">Чересчур стремящийся к победе не победит</span></li>
+          <li><span class="principlesChinese" lang="zh">入界宜缓</span><span class="principlesRussian">Не торопись со вторжением</span></li>
+          <li><span class="principlesChinese" lang="zh">攻彼顾我</span><span class="principlesRussian">Атакуя соперника, не забывай о себе</span></li>
+          <li><span class="principlesChinese" lang="zh">弃子争先</span><span class="principlesRussian">Жертвуй ради инициативы</span></li>
+          <li><span class="principlesChinese" lang="zh">舍小就大</span><span class="principlesRussian">Жертвуй малым ради бóльшего</span></li>
+          <li><span class="principlesChinese" lang="zh">逢危须弃</span><span class="principlesRussian">Попадая в опасность, иди на жертву</span></li>
+          <li><span class="principlesChinese" lang="zh">慎勿轻速</span><span class="principlesRussian">Будь осмотрителен, не действуй поспешно</span></li>
+          <li><span class="principlesChinese" lang="zh">动须相应</span><span class="principlesRussian">Тактика должна соответствовать стратегии</span></li>
+          <li><span class="principlesChinese" lang="zh">彼强自保</span><span class="principlesRussian">Если противник силен, защищайся</span></li>
+          <li><span class="principlesChinese" lang="zh">势孤取和</span><span class="principlesRussian">Если слаб, ищи мира</span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
