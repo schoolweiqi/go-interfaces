@@ -240,13 +240,15 @@ GoBoard.prototype.draw = function() {
           }
         }
 
+        // Draw the last-move dot before faces so expressions remain on top.
+        if (!this.hideStones) this.drawLastMoveMarker(pad, step);
+
         if (showFaces && faceSpriteReady) {
           const faceInfluence = this.computeInfluenceHeatmap(false);
           this.drawGroupFaces(groups, pad, step, faceInfluence);
         }
 
         if (!this.hideStones) {
-          this.drawLastMoveMarker(pad, step);
           this.drawRemovedStoneMarks(pad, step);
           this.drawJosekiChoices(pad, step);
         }
