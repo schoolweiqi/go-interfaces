@@ -355,13 +355,12 @@ GoBoard.prototype.drawLastMoveMarker = function(pad, step) {
         const c = this.ctx;
         const cx = pad + x * step;
         const cy = pad + y * step;
-        const radius = step * 0.435;
+        const radius = step * 0.46 / 2;
         c.save();
         c.beginPath();
         c.arc(cx, cy, radius, 0, Math.PI * 2);
-        c.lineWidth = Math.max(1.5, step * 0.045);
-        c.strokeStyle = '#32e875';
-        c.stroke();
+        c.fillStyle = '#247cff';
+        c.fill();
         c.restore();
       };
 
