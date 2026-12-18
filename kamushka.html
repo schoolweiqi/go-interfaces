@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лаборатория Камушка</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:24px;background:#f6f4ec;color:#222e2a;font:16px system-ui}a{color:#246554}h1{font: bold clamp(28px,5vw,46px) Georgia;margin:24px 0}main{display:grid;grid-template-columns:1fr 1fr;gap:18px}section{background:white;border:1px solid #deded5;border-radius:22px;padding:22px;min-width:0}h2{font-size:19px;margin:0 0 15px}button{background:#f2f2eb;color:inherit;border:1px solid transparent;border-radius:12px;padding:11px;font:inherit;cursor:pointer}button:hover{border-color:#196453}button[aria-pressed=true]{background:#175849;color:white}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}#poses{display:grid;grid-template-columns:repeat(3,1fr)}svg{display:block;width:100%;height:clamp(210px,35vh,340px)}#speech{text-align:center;font:bold 22px Georgia;color:#175849;margin:12px 0 24px}#board{display:grid;grid-template-columns:repeat(7,1fr);background:#edc58b;border-radius:12px;margin:16px auto;max-width:410px;padding:2%}
+#board button{position:relative;padding:0;aspect-ratio:1;border:0;background:linear-gradient(#79532e,#79532e) center/100% 1px no-repeat,linear-gradient(#79532e,#79532e) center/1px 100% no-repeat}
+#board button:hover{background-color:#fff5}#board button:after{content:'';position:absolute;inset:5%;border-radius:50%}
+#board .white:after{background:radial-gradient(at 38% 30%,white 30%,#ccc)}#board .black:after{background:radial-gradient(at 38% 30%,#454440,#080808 70%)}#board .air:after{background:#16735d;inset:39%}#board .hero:after{border:3px solid #187864;content:'•‿•';display:grid;place-items:center;font:bold clamp(11px,2vw,18px) Arial}
+p{line-height:1.45;color:#58635e}#count{font-weight:bold;color:#175849}label{display:block;margin:14px 0 6px}input{accent-color:#175849;width:100%}
+@media(max-width:760px){main{grid-template-columns:1fr}body{padding:12px}section{padding:14px}button{font-size:14px;padding:10px 7px}svg{height:200px}}
+</style>
+<a href="index.html">← К игре</a>
+<h1>Лаборатория Камушка</h1>
+<main><section>
+<div class="row"><button id="auto">По позиции</button><button id="manual">Вручную</button></div>
+<svg viewBox="-145 -110 290 232" role="img" aria-label="Белый Камушек">
+<ellipse cy="99" rx="68" ry="5" fill="#ecece5"/>
+<g stroke="#191d1b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" id="actor">
+<path id="legs"/>
+<path d="M-91 0 Q0 -108 91 0 Q0 108 -91 0Z" fill="white"/>
+<g id="eyes"><circle cx="-27" cy="-12" r="20"/><circle cx="27" cy="-12" r="20"/><path id="pupils" stroke-width="8"/></g>
+<path id="brows"/><path id="mouth"/><path id="arms"/>
+</g></svg>
+<div id="speech" aria-live="polite"></div>
+<h2>Эмоции и позы</h2><div class="row" id="poses"></div>
+<label for="speed">Скорость движения · <output id="rate"></output></label>
+<input id="speed" type="range" min="0.25" max="2" step=".25" value="1">
+<div class="row"><button id="pause">Пауза</button><button id="cycle">По очереди</button></div>
+</section>
+<section><h2>Позиция на доске</h2>
+<div class="row" id="tools"></div><div id="board"></div>
+<div id="count" aria-live="polite"></div>
+<p>Камушек в центре играет за белых. Зелёные точки показывают дыхания всей его цепочки. Нажмите на камень повторно, чтобы убрать его.</p>
+<div class="row" id="examples"></div>
+<p>Это редактор расстановок. Камни остаются на доске даже при нуле дыханий.</p></section></main>
+<script>
+const $=id=>document.getElementById(id);
+function buttons(id,names,action){
+ return names.map((name,i)=>{
+  const b=document.createElement('button');
+  b.textContent=name;
+  b.onclick=()=>action(i);
+  $(id).append(b);
+  return b;
+ });
+}
+function select(list,index){
+ list.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+}
+const phrases=['Можно спокойно играть.','Куда бы пойти?','Ой, тесновато!','Меня окружили!','Атари! Осталось одно дыхание.','Сколько места!'];
+const mouths=['M-14 21 Q0 34 14 21','M-8 26 Q0 21 9 23','M-7 22 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0','M-16 21 Q0 11 16 21 Q0 51 -16 21Z','M-12 25 L12 21','M-19 17 H19 Q15 44 0 44 Q-15 44 -19 17Z'];
+let mode='auto',pose=0,tool=1,air=new Set(),cells=Array(49).fill(0),timer;
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,time=0,last=0;
+function show(m,i){
+ mode=m;pose=i;
+ if(m!=='cycle'){clearInterval(timer);timer=null}
+ select([$('auto'),$('manual'),$('cycle')],['auto','manual','cycle'].indexOf(m));
+ select(poses,i);
+ $('speech').textContent=m==='auto'&&!air.size?'У меня не осталось дыханий!':phrases[i];
+ $('mouth').setAttribute('d',mouths[i]);
+ $('brows').setAttribute('d',i===4?'M-52 -41 L-13 -27 M52 -41 L13 -27':i===5?'M-42 -9 Q-27 -36 -12 -9 M12 -9 Q27 -36 42 -9':'');
+ $('eyes').style.display=i===5?'none':'';
+ draw();
+}
+const poses=buttons('poses',['Спокойствие','Раздумье','Удивление','Испуг','Решимость','Радость'],i=>show('manual',i));
+function draw(){
+ const i=pose,s=Math.sin(time*3),hop=i===5?26*Math.abs(s):0,y=2*s-hop;
+ $('actor').setAttribute('transform','translate(0 '+y+')');
+ $('eyes').setAttribute('transform','translate(0 -12) scale(1 '+(time%3.7>3.56?.08:1)+') translate(0 12)');
+ const x=[-9,6,0,0,0,0][i]+2*s,v=i===1?-24:-13;
+ $('pupils').setAttribute('d','M'+(x-27)+' '+v+'h.1 M'+(x+27)+' '+v+'h.1');
+ let arms='',legs='';
+ for(const side of [-1,1]){
+  const [a,b]=[[90,55+s*4],side<0?[13,33]:[92,54],[24,27],[80+s*6,-52],[88,-30],[105,-28+s*9]][i];
+  const dx=side*a,dy=b,k=i===3||i===5||i===4&&side<0?-1:1;
+  arms+='M'+side*68+' 24 Q'+side*(a<40?54:103)+' '+(a<40?60:25)+' '+dx+' '+dy;
+  for(const f of [-1,0,1])arms+='M'+dx+' '+dy+'l'+f*8+' '+(a<40?-9:k*(f?8:13));
+  if(i===5)legs+='M'+side*23+' 51 l'+side*12+' 22 '+side*22+' -14 '+side*6+' 11';
+  else legs+='M'+side*23+' 51 Q'+side*(i===3?40+s*7:21)+' 74 '+side*24+' '+(95-y)+'h'+side*12;
+ }
+ $('arms').setAttribute('d',arms);
+ $('legs').setAttribute('d',legs);
+}
+function tick(t){
+ if(!paused){time+=Math.min(50,t-last)*.001*Number($('speed').value);draw()}
+ last=t;requestAnimationFrame(tick);
+}
+const tools=buttons('tools',['Ластик','● Чёрные','○ Белые'],i=>{tool=i;select(tools,i)});
+select(tools,tool);
+const squares=buttons('board',cells.map(()=>''),i=>{
+ if(i===24)return;
+ cells[i]=cells[i]===tool?0:tool;
+ update();
+});
+function update(){
+ cells[24]=2;
+ air=new Set();
+ const group=new Set([24]);
+ for(const n of group){
+  for(const j of [n-7,n+7,n-1,n+1]){
+   if(j<0||j>=49||Math.abs(j%7-n%7)>1)continue;
+   if(!cells[j])air.add(j);
+   if(cells[j]===2)group.add(j);
+  }
+ }
+ squares.forEach((b,j)=>{
+  b.className=j===24?'white hero':air.has(j)?'air':['','black','white'][cells[j]];
+  b.disabled=j===24;
+  b.setAttribute('aria-label','ABCDEFG'[j%7]+(7-Math.floor(j/7))+' '+(j===24?'Камушек':air.has(j)?'дыхание':['пусто','чёрный','белый'][cells[j]]));
+ });
+ $('count').textContent='Дыханий у цепочки — '+air.size+' · Камней — '+group.size;
+ react();
+}
+function react(){show('auto',[3,4,2,1,0,5][Math.min(5,air.size)])}
+buttons('examples',['Сбросить','Соединение','Атари','Захват'],i=>{
+ cells.fill(0);
+ if(i===1)cells[25]=2;
+ if(i>=2)for(const j of [17,23,31])cells[j]=1;
+ if(i===3)cells[25]=1;
+ update();
+});
+$('auto').onclick=react;
+$('manual').onclick=()=>show('manual',pose);
+$('cycle').onclick=()=>{
+ if(timer)return show('manual',pose);
+ paused=false;label();
+ show('cycle',0);
+ timer=setInterval(()=>{if(!paused)show('cycle',(pose+1)%6)},2200);
+};
+function label(){$('pause').textContent=paused?'Продолжить':'Пауза'}
+$('pause').onclick=()=>{paused=!paused;label()};
+$('speed').oninput=()=>$('rate').textContent=$('speed').value+'×';
+$('speed').oninput();label();update();requestAnimationFrame(tick);
+</script></html>
